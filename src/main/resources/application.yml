@@ -10,16 +10,13 @@ spring:
           routes:
             - id: identity-service
               uri: ${IDENTITY_SERVICE_URL:http://localhost:3001}
-              predicates: [Path=/api/v1/identity/**]
-              filters: [StripPrefix=2]
+              predicates: [Path=/v1/identity/**]
             - id: people-service
               uri: ${PEOPLE_SERVICE_URL:http://localhost:3002}
-              predicates: [Path=/api/v1/people/**]
-              filters: [StripPrefix=2]
+              predicates: [Path=/v1/people/**]
             - id: academic-service
               uri: ${ACADEMIC_SERVICE_URL:http://localhost:3003}
-              predicates: [Path=/api/v1/academic/**]
-              filters: [StripPrefix=2]
+              predicates: [Path=/v1/academic/**]
 management:
   endpoints:
     web:
