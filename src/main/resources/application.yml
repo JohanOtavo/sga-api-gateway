@@ -18,6 +18,12 @@ spring:
               uri: ${ACADEMIC_SERVICE_URL:http://localhost:3003}
               predicates: [Path=/v1/academic/**]
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
   endpoints:
     web:
       exposure:
