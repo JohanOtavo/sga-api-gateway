@@ -70,10 +70,17 @@ public class IdentityAuthorizationFilter implements GlobalFilter, Ordered {
                         if (statusCode == 403) return reject(exchange, HttpStatus.FORBIDDEN);
                         return reject(exchange, HttpStatus.SERVICE_UNAVAILABLE);
                     }
-                    if (!"ADMINISTRADOR".equals(body.get("role"))) return reject(exchange, HttpStatus.FORBIDDEN);
+                    String role = String.valueOf(body.get("role"));
+                    String expectedRole = "ADMINISTRADOR";
+                    if (academicRoute && path.startsWith("/v1/academic/teacher/")) expectedRole = "DOCENTE";
+                    if (academicRoute && path.startsWith("/v1/academic/student/")) expectedRole = "ESTUDIANTE";
+                    if (!expectedRole.equals(role)) return reject(exchange, HttpStatus.FORBIDDEN);
+                    String personId = String.valueOf(body.get("personId"));
                     ServerWebExchange authorized = exchange.mutate().request(request -> request.headers(headers -> {
                         headers.remove("X-SGA-Authorized-Role");
-                        headers.set("X-SGA-Authorized-Role", "ADMINISTRADOR");
+                        headers.remove("X-SGA-Authorized-Person");
+                        headers.set("X-SGA-Authorized-Role", role);
+                        headers.set("X-SGA-Authorized-Person", personId);
                     })).build();
                     return chain.filter(authorized);
                 })
