@@ -30,7 +30,9 @@ public class IdentityAuthorizationFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
-        if (!"/v1/people".equals(path) && !path.startsWith("/v1/people/")) return chain.filter(exchange);
+        boolean peopleRoute = "/v1/people".equals(path) || path.startsWith("/v1/people/");
+        boolean academicRoute = "/v1/academic".equals(path) || path.startsWith("/v1/academic/");
+        if (!peopleRoute && !academicRoute) return chain.filter(exchange);
 
         String cookie = exchange.getRequest().getHeaders().getFirst(HttpHeaders.COOKIE);
         if (cookie == null || cookie.isBlank() || serviceToken.length() < 32) return reject(exchange, HttpStatus.UNAUTHORIZED);
