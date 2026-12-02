@@ -71,9 +71,7 @@ public class IdentityAuthorizationFilter implements GlobalFilter, Ordered {
                         return reject(exchange, HttpStatus.SERVICE_UNAVAILABLE);
                     }
                     String role = String.valueOf(body.get("role"));
-                    String expectedRole = "ADMINISTRADOR";
-                    if (academicRoute && path.startsWith("/v1/academic/teacher/")) expectedRole = "DOCENTE";
-                    if (academicRoute && path.startsWith("/v1/academic/student/")) expectedRole = "ESTUDIANTE";
+                    String expectedRole = expectedRole(path);
                     if (!expectedRole.equals(role)) return reject(exchange, HttpStatus.FORBIDDEN);
                     String personId = String.valueOf(body.get("personId"));
                     ServerWebExchange authorized = exchange.mutate().request(request -> request.headers(headers -> {
@@ -90,6 +88,12 @@ public class IdentityAuthorizationFilter implements GlobalFilter, Ordered {
     private Mono<Void> reject(ServerWebExchange exchange, HttpStatus status) {
         exchange.getResponse().setStatusCode(status);
         return exchange.getResponse().setComplete();
+    }
+
+    static String expectedRole(String path) {
+        if (path.startsWith("/v1/academic/teacher/")) return "DOCENTE";
+        if (path.startsWith("/v1/academic/student/")) return "ESTUDIANTE";
+        return "ADMINISTRADOR";
     }
 
     @Override
